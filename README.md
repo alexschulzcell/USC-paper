@@ -1,6 +1,6 @@
-# USC paper single cell RNA-Seq, bulk RNA-Seq, qPCR analysis
+# "Single-cell dissection of urine-derived stem cell hierarchies reveals robust chondrogenesis and clinical scalability" 
 
-This repository contains all R scripts used for the analysis of RNA-Seq, bulk RNA-Seq, qPCR associated with the USC paper.
+This repository contains all R scripts used for the analysis of RNA-Seq, bulk RNA-Seq, qPCR associated with the manuscript.
 
 ---
 
