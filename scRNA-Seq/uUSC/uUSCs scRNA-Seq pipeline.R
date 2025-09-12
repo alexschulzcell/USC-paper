@@ -7,38 +7,27 @@ library(devtools)
 matrix_path   <- "count_matrix.mtx.gz"
 genes_path    <- "all_genes.csv.gz"
 metadata_path <- "cell_metadata.csv.gz"
-
-
 expr_mat  <- readMM(gzfile(matrix_path))
 gene_info <- read.csv(gzfile(genes_path), header = TRUE, stringsAsFactors = FALSE)
 cell_meta <- read.csv(gzfile(metadata_path), header = TRUE, stringsAsFactors = FALSE)
-
 stopifnot(nrow(gene_info) == ncol(expr_mat)) 
 stopifnot(nrow(cell_meta) == nrow(expr_mat))  
-
-
 rownames(expr_mat) <- cell_meta$bc_wells
 colnames(expr_mat) <- gene_info$gene_id
 
-
 library(tibble)
 cell_meta2 <- column_to_rownames(cell_meta, var = "bc_wells")
-cell_meta2 <- cell_meta2[rownames(expr_mat), ]  # reorder
-
-
+cell_meta2 <- cell_meta2[rownames(expr_mat), ]  
 counts_mat <- t(expr_mat)
-
 gene_symbols <- make.unique(gene_info$gene_name)
 rownames(counts_mat) <- gene_symbols
 colnames(counts_mat) <- rownames(cell_meta2)
-
 
 sce <- CreateSeuratObject(
   counts    = counts_mat,
   meta.data = cell_meta2,
   project   = "AS_U_scRNA"
 )
-
 
 sce <- NormalizeData(sce, verbose = FALSE)
 sce <- PercentageFeatureSet(
@@ -110,7 +99,7 @@ print(top5)
 top1 <- markers %>%
   group_by(cluster) %>%
   arrange(desc(avg_log2FC)) %>%
-  slice_head(n = 1)  # Takes the top row per cluster
+  slice_head(n = 1)  
 
 top1_genes <- setNames(top1$gene, top1$cluster)
 
@@ -159,7 +148,7 @@ marker_sets_best <- cm %>%
   filter(
     species     == "Human",
     tissue_type %in% best_tissues,
-    cell_type   == "Normal cell"      # <— add this line
+    cell_type   == "Normal cell"   
   ) %>%
   group_by(tissue_type) %>%
   summarize(genes = list(unique(Symbol))) %>%
@@ -381,7 +370,7 @@ plots$CytoTRACE2_Relative_UMAP
 
 library(ggplot2)
 library(ggrepel)
-library(grid)    # for unit()
+library(grid)    
 
 
 
@@ -395,16 +384,14 @@ p_ct <- plots$CytoTRACE2_UMAP +
   )
 
 
-umap_mat <- Embeddings(sce, "umap")   # matrix of cells × UMAP dims
+umap_mat <- Embeddings(sce, "umap")   
 xr <- range(Embeddings(sce, "umap")[,1])
 yr <- range(Embeddings(sce, "umap")[,2])
 dx <- diff(xr) * 0.20
 dy <- diff(yr) * 0.20
 
 p_ct +
-  # give a 3% left‐padding so our Y‐label shows
   scale_x_continuous(expand = expansion(mult = c(0.03, 0))) +
-  # give a bit of top‐padding so the Y‐arrowhead shows
   scale_y_continuous(expand = expansion(mult = c(0, 0.03))) +
   coord_cartesian(clip = "off") +
   
@@ -443,7 +430,7 @@ p_ct +
     plot.title   = element_text(hjust = 0.5, face = "bold", size = 18),
     legend.text  = element_text(size = 12),
     legend.title = element_text(size = 14),
-    plot.margin  = unit(c(1,1,1,1), "cm")  # just in case
+    plot.margin  = unit(c(1,1,1,1), "cm") 
   ) +
   ggtitle("CytoTRACE2")
 
@@ -654,44 +641,40 @@ library(ggnewscale)
 library(forcats)
 library(ggrepel)
 
-umap_df$stemness_group <- sce$stemness_group
+umap_df <- Embeddings(sce, "umap") %>%
+  as.data.frame() %>%
+  rownames_to_column("cell") 
 
-# Prepare TF activity dataframe with stemness group info
-tf_activity_df <- as.data.frame(t(tf_activity))  # cells x TFs
+umap_df$stemness_group <- sce$stemness_group
+umap_df$CytoTRACE2_Score <- sce$CytoTRACE2_Score
+umap_df$stemness_group <- sce$stemness_group
+tf_activity_df <- as.data.frame(t(tf_activity))  
 tf_activity_df$stemness_group <- sce$stemness_group
 
-# Convert to long format for aggregation
 tf_long <- tf_activity_df %>%
   mutate(cell = rownames(tf_activity_df)) %>%
-  pivot_longer(cols = -c(cell, stemness_group), names_to = "TF", values_to = "activity")
+  pivot_longer(
+    cols = -c(cell, stemness_group),
+    names_to = "TF",
+    values_to = "activity"
+  )
 
-# Find TFs uniquely top in one group (max mean activity per TF)
-unique_tfs <- avg_tf_stemness %>%
-  group_by(TF) %>%
-  filter(mean_activity == max(mean_activity)) %>%
-  ungroup()
-
-# Calculate mean TF activity per TF per stemness_group
 avg_tf_stemness <- tf_long %>%
   group_by(stemness_group, TF) %>%
   summarise(mean_activity = mean(activity), .groups = "drop")
 
-# Find TFs uniquely top in one group (max mean activity per TF)
 unique_tfs <- avg_tf_stemness %>%
   group_by(TF) %>%
   filter(mean_activity == max(mean_activity)) %>%
   ungroup()
 
-# Select top 3 unique TFs per stemness group
 top_tfs_unique <- unique_tfs %>%
   group_by(stemness_group) %>%
   slice_max(order_by = mean_activity, n = 3) %>%
   ungroup()
 
-# Define stemness group order for plotting
 cluster_order <- c("full_stemness", "high_stemness", "mid_stemness", "low_stemness", "differentiated")
 
-# Compute centroids for each stemness group from UMAP coordinates
 cluster_summary <- umap_df %>%
   group_by(stemness_group) %>%
   summarise(
@@ -702,7 +685,6 @@ cluster_summary <- umap_df %>%
   mutate(stemness_group = factor(stemness_group, levels = cluster_order)) %>%
   arrange(stemness_group)
 
-# Prepare curve data connecting cluster centroids
 curve_df <- data.frame(
   x = cluster_summary$umap_1[-nrow(cluster_summary)],
   y = cluster_summary$umap_2[-nrow(cluster_summary)],
@@ -710,10 +692,10 @@ curve_df <- data.frame(
   yend = cluster_summary$umap_2[-1]
 )
 
-# Add CytoTRACE2 score to UMAP data
+
 umap_df$CytoTRACE2_Score <- sce$CytoTRACE2_Score
 
-# Compute centroids for each stemness group from UMAP coordinates
+
 cluster_summary <- umap_df %>%
   group_by(stemness_group) %>%
   summarise(
@@ -724,7 +706,7 @@ cluster_summary <- umap_df %>%
   mutate(stemness_group = factor(stemness_group, levels = cluster_order)) %>%
   arrange(stemness_group)
 
-# Prepare curve data connecting cluster centroids
+
 curve_df <- data.frame(
   x = cluster_summary$umap_1[-nrow(cluster_summary)],
   y = cluster_summary$umap_2[-nrow(cluster_summary)],
@@ -732,10 +714,10 @@ curve_df <- data.frame(
   yend = cluster_summary$umap_2[-1]
 )
 
-# Add CytoTRACE2 score to UMAP data
+
 umap_df$CytoTRACE2_Score <- sce$CytoTRACE2_Score
 
-# Prepare centroid data with unique rows (just to be safe)
+
 cluster_centroids <- cluster_summary %>%
   group_by(stemness_group) %>%
   summarise(
@@ -744,7 +726,7 @@ cluster_centroids <- cluster_summary %>%
   ) %>%
   ungroup()
 
-# Join top unique TFs with centroid coordinates for labeling
+
 top_tfs_labeled <- top_tfs_unique %>%
   left_join(cluster_centroids, by = "stemness_group") %>%
   group_by(stemness_group) %>%
@@ -755,7 +737,7 @@ top_tfs_labeled <- top_tfs_unique %>%
   ungroup() %>%
   mutate(stemness_group = factor(stemness_group, levels = cluster_order))
 
-# Define stemness group colors
+
 stem_colors <- c(
   "full_stemness" = "black",
   "high_stemness" = "grey10",
@@ -764,13 +746,13 @@ stem_colors <- c(
   "differentiated" = "grey40"
 )
 
-# Compute axis positions *before* the plot
+
 xr <- range(umap_df$umap_1)
 yr <- range(umap_df$umap_2)
 dx <- diff(xr) * 0.1
 dy <- diff(yr) * 0.1
 
-# Build plot with arrows inside
+
 ggplot(umap_df, aes(x = umap_1, y = umap_2)) +
   geom_point(aes(color = CytoTRACE2_Score), size = 1.2, alpha = 0.7) +
   scale_color_viridis_c(
@@ -787,8 +769,8 @@ ggplot(umap_df, aes(x = umap_1, y = umap_2)) +
   
   geom_label_repel(
     data = top_tfs_labeled,
-    aes(x = x_label, y = y_label, label = TF, color = stemness_group),  # <-- no fill here
-    fill = "white",              # <-- fixed white background
+    aes(x = x_label, y = y_label, label = TF, color = stemness_group), 
+    fill = "white",            
     size = 6,
     fontface = "bold.italic",
     segment.color = "grey50",
@@ -802,7 +784,7 @@ ggplot(umap_df, aes(x = umap_1, y = umap_2)) +
   
   scale_color_manual(name = "Stemness Group", values = stem_colors) +
   
-  # === Axis arrows ===
+
   geom_segment(
     aes(x = xr[1], y = yr[1], xend = xr[1] + dx, yend = yr[1]),
     arrow = arrow(length = unit(0.2, "cm"), type = "closed"),
@@ -824,10 +806,10 @@ ggplot(umap_df, aes(x = umap_1, y = umap_2)) +
     hjust = 0, vjust = 0, angle = 90, size = 5
   ) +
   
-  # === Style ===
+
   theme_minimal() +
   labs(color = "CytoTRACE2 Score") +
-  ggtitle("UMAP of TF in Stemness Groups") +
+  ggtitle("TF in Stemness Groups") +
   theme(
     plot.title    = element_text(hjust = 0.5, face = "bold", size = 18),
     legend.text   = element_text(size = 12),
@@ -878,7 +860,6 @@ for (mod in names(canonical_modules_filtered)) {
 
 Idents(sce) <- sce$stemness_group
 
-# Extract metadata
 score_df <- sce@meta.data %>%
   dplyr::select(contains("_Score1"), stemness_group) %>%
   mutate(is_full_stemness = stemness_group == "full_stemness")
@@ -891,7 +872,6 @@ library(tidyr)
 score_df_long <- score_df %>%
   pivot_longer(cols = contains("_Score1"), names_to = "Module", values_to = "Score")
 
-# Filter to just "full_stemness" and "differentiated"
 score_df_long <- score_df_long %>%
   filter(stemness_group %in% c("full_stemness", "differentiated")) %>%
   mutate(group = factor(stemness_group, levels = c("differentiated", "full_stemness"),
@@ -916,7 +896,6 @@ ggboxplot(score_df_long,
 
 library(dplyr)
 
-# Compute median difference between the groups for each module
 score_diff_summary <- score_df_long %>%
   group_by(Module, group) %>%
   summarise(median_score = median(Score), .groups = "drop") %>%
@@ -956,17 +935,14 @@ library(dplyr)
 cluster_order <- c("full_stemness", "high_stemness", "mid_stemness", "low_stemness", "differentiated")
 
 meta_data_clean <- sce@meta.data[, !duplicated(colnames(sce@meta.data))]
-
-# Filter the cleaned metadata, not the original
 filtered_cells <- meta_data_clean %>%
   filter(stemness_group %in% cluster_order) %>%
   mutate(stemness_group = factor(stemness_group, levels = cluster_order))
 
-# Subset CytoTRACE scores accordingly
 cyto_score_filtered <- sce$CytoTRACE2_Score[rownames(filtered_cells)]
 
 df_winner <- filtered_cells %>%
-  dplyr::select(all_of(top_winner), stemness_group) %>%   # include stemness_group explicitly
+  dplyr::select(all_of(top_winner), stemness_group) %>%   
   mutate(
     CytoTRACE2_Score = cyto_score_filtered,
     Module_Score = .[[top_winner]],
@@ -974,7 +950,7 @@ df_winner <- filtered_cells %>%
   )
 
 df_loser <- filtered_cells %>%
-  dplyr::select(all_of(top_loser), stemness_group) %>%  # include stemness_group explicitly
+  dplyr::select(all_of(top_loser), stemness_group) %>% 
   mutate(
     CytoTRACE2_Score = cyto_score_filtered,
     Module_Score = .[[top_loser]],
@@ -983,11 +959,9 @@ df_loser <- filtered_cells %>%
 
 library(ggplot2)
 
-# Calculate Spearman correlation for top winner module
 rho_winner <- cor(df_winner$CytoTRACE2_Score, df_winner$Module_Score, method = "spearman")
 rho_winner_lbl <- paste0("Spearman ρ = ", round(rho_winner, 2))
 
-# Plot for top winner module with annotation
 p_winner <- ggplot(df_winner, aes(x = CytoTRACE2_Score, y = Module_Score, color = Stemness_Group)) +
   geom_point(alpha = 0.5) +
   geom_smooth(method = "lm", se = TRUE, color = "black") +
@@ -1005,11 +979,9 @@ p_winner <- ggplot(df_winner, aes(x = CytoTRACE2_Score, y = Module_Score, color 
   theme_minimal() +
   scale_color_viridis_d(option = "plasma")
 
-# Calculate Spearman correlation for top loser module
 rho_loser <- cor(df_loser$CytoTRACE2_Score, df_loser$Module_Score, method = "spearman")
 rho_loser_lbl <- paste0("Spearman ρ = ", round(rho_loser, 2))
 
-# Plot for top loser module with annotation
 p_loser <- ggplot(df_loser, aes(x = CytoTRACE2_Score, y = Module_Score, color = Stemness_Group)) +
   geom_point(alpha = 0.5) +
   geom_smooth(method = "lm", se = TRUE, color = "black") +
@@ -1035,17 +1007,12 @@ library(Seurat)
 library(ggplot2)
 library(dplyr)
 
-# Set cluster identities
 Idents(sce) <- "seurat_clusters"
 
-# Sort clusters by median CytoTRACE score
-# Force cluster order 0–8
-cluster_order <- as.character(0:8)
 
-# Apply the sorted order to seurat_clusters
+cluster_order <- as.character(0:8)
 sce$seurat_clusters <- factor(sce$seurat_clusters, levels = cluster_order)
 
-# Use a soft pastel color palette
 cluster_colors <- c(
   "0" = "#e41a1c",  # red
   "1" = "#377eb8",  # blue
@@ -1058,12 +1025,12 @@ cluster_colors <- c(
   "8" = "#999999"   # gray
 )
 
-# Plot without scatter
+
 VlnPlot(
   sce,
   features = "CytoTRACE2_Score",
   group.by = "seurat_clusters",
-  pt.size = 0,  # turn off scatter
+  pt.size = 0,  
   cols = cluster_colors
 ) +
   ggtitle("CytoTRACE2") +
