@@ -122,7 +122,7 @@ library(Seurat)
 library(tidyverse)
 
 cm <- read_excel(
-  path  = "W:/humangenetik/data/AG Thiel/Mitarbeiter/Alexander/USCs/scRNA-Seq/Cell_marker_Seq.xlsx",
+  path  = "Cell_marker_Seq.xlsx",
   sheet = 1
 )
 
