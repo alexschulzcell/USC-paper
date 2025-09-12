@@ -300,7 +300,7 @@ VlnPlot(
   sce,
   features  = "prediction.score.max",
   group.by  = "predicted.id",
-  pt.size   = 0
+  pt.size   = 1
 ) +
   ggtitle("Cell type mapping") +
   theme_minimal(base_size = 14) +
