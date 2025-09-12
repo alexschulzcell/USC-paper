@@ -240,9 +240,9 @@ p1 + p2 + plot_layout(ncol = 2, guides = "collect")
 # https://www.cell.com/heliyon/fulltext/S2405-8440(24)14598-7
 
 
-ref <- readRDS("W:/humangenetik/data/AG Thiel/Mitarbeiter/Alexander/USCs/scRNA-Seq/AS-U/ref.RDS")
+ref <- readRDS("ref.RDS")
 head(ref[[]])  
-sce <- readRDS("W:/humangenetik/data/AG Thiel/Mitarbeiter/Alexander/USCs/scRNA-Seq/AS-U/AS_U_scRNA_seurat_thresholded.rds")
+sce <- readRDS("AS_U_scRNA_seurat_thresholded.rds")
 
 anchors <- FindTransferAnchors(reference = ref, query = sce, dims = 1:30)
 
@@ -257,12 +257,24 @@ sce$predicted.id <- predictions$predicted.id
 sce$prediction.score.max <- predictions$prediction.score.max
 sce$predicted.id <- stringr::str_wrap(sce$predicted.id, width = 40)
 
+new_labels <- c(
+  "Ascending Loop of Henle" = "ALH",
+  "Parietal Epithelium, Late Proximal\nTubule, & Descending Thin Limb" = "PECs/LPT/DTL",
+  "Proximal Tubule" = "PT"
+)
 
+sce$predicted.id <- plyr::revalue(sce$predicted.id, new_labels)
 DimPlot(sce, group.by = "predicted.id") +
-  ggtitle("Predicted Cell Types") +
+  ggtitle("Cell type prediction") +
   theme(
     legend.text  = element_text(size = 13),
     legend.title = element_text(size = 13, face = "bold")
+  ) +
+  theme_void() +
+  theme(
+    plot.title     = element_text(size = 18, face = "bold", hjust = 0.5),
+    legend.text    = element_text(size = 12),
+    legend.title   = element_text(size = 12)
   )
 
 cluster_colors <- c(
@@ -277,13 +289,7 @@ cluster_colors <- c(
   "8" = "#999999"   # gray
 )
 
-new_labels <- c(
-  "Ascending Loop of Henle" = "ALH",
-  "Parietal Epithelium, Late Proximal\nTubule, & Descending Thin Limb" = "PECs/LPT/DTL",
-  "Proximal Tubule" = "PT"
-)
 
-sce$predicted.id <- plyr::revalue(sce$predicted.id, new_labels)
 VlnPlot(
   sce,
   features  = "prediction.score.max",
