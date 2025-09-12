@@ -534,7 +534,7 @@ p3 <- dotplot(go_stemmy, showCategory = 10) + ggtitle("GO BP Full Stemness Clust
 p4 <- dotplot(go_diff, showCategory = 10) + ggtitle("GO BP Very Diff Cluster")
 p3 + p4
 
-save.image(file = "W:/humangenetik/data/AG Thiel/Mitarbeiter/Alexander/USCs/scRNA-Seq/AS-U/scRNAseq.RData")
+save.image(file = "scRNAseq.RData")
 
 
 library(dplyr)
@@ -790,7 +790,7 @@ ggplot(umap_df, aes(x = umap_1, y = umap_2)) +
   
   scale_color_manual(name = "Stemness Group", values = stem_colors) +
   
-
+  
   geom_segment(
     aes(x = xr[1], y = yr[1], xend = xr[1] + dx, yend = yr[1]),
     arrow = arrow(length = unit(0.2, "cm"), type = "closed"),
@@ -812,7 +812,7 @@ ggplot(umap_df, aes(x = umap_1, y = umap_2)) +
     hjust = 0, vjust = 0, angle = 90, size = 5
   ) +
   
-
+  
   theme_minimal() +
   labs(color = "CytoTRACE2 Score") +
   ggtitle("TF in Stemness Groups") +
@@ -1056,4 +1056,3 @@ VlnPlot(
   ) +
   xlab(NULL) +
   ylab("Score")
-
