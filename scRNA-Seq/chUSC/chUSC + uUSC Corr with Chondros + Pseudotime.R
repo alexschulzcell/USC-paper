@@ -113,9 +113,89 @@ reducedDims(sce_sce)$UMAP <- Embeddings(usc, "umap")
 sce_sce <- slingshot(
   sce_sce,
   clusterLabels = sce_sce$seurat_clusters,
-  reducedDim    = "PCA",          
-  start.clus    = root_cluster
+  reducedDim    = "UMAP",
+  start.clus    = root_cluster,
+  omega = TRUE  
 )
+
+library(ggplot2)
+library(FNN)
+library(dplyr)
+
+
+umap_coords <- reducedDims(sce_sce)$UMAP
+pca_coords  <- reducedDims(sce_sce)$UMAP   
+
+all_curves <- slingCurves(sce_sce)
+
+
+projected_df <- bind_rows(
+  lapply(names(all_curves), function(lin) {
+    curve_coords <- all_curves[[lin]]$s   
+    nn <- get.knnx(umap_coords, curve_coords, k=1)$nn.index[,1]
+    umap <- umap_coords[nn, , drop=FALSE]
+    df <- as.data.frame(umap)
+    colnames(df) <- c("UMAP_1","UMAP_2")
+    df$Lineage <- lin
+    df
+  }),
+  .id = NULL
+)
+
+
+umap_df <- as.data.frame(umap_coords) %>%
+  mutate(cl4_corr = usc$cl4_correlation)
+
+ggplot(umap_df, aes(x=umap_1, y=umap_2, color=cl4_corr)) +
+  geom_point(size=1) +
+  scale_color_viridis_c(option="plasma") +
+  geom_path(
+    data = projected_df,
+    aes(x=UMAP_1, y=UMAP_2, group=Lineage),
+    color="black",
+    alpha=0.7,
+    linewidth=1
+  ) +
+  ggtitle("All Slingshot lineages over cl4 correlation") +
+  theme_minimal(base_size=16)
+
+
+library(ggplot2)
+library(dplyr)
+
+pt_mat <- slingPseudotime(sce_sce)
+
+
+pseudo_all <- rowMeans(pt_mat, na.rm = TRUE)
+
+pseudo_all <- 1 - pseudo_all
+
+umap_df <- as.data.frame(reducedDims(sce_sce)$UMAP) %>%
+  mutate(
+    pseudotime = pseudo_all,
+    cl4_corr   = usc$cl4_correlation
+  )
+
+all_curves <- slingCurves(sce_sce)
+curve_df <- bind_rows(
+  lapply(names(all_curves), function(lin) {
+    df <- as.data.frame(all_curves[[lin]]$s)
+    colnames(df) <- c("UMAP_1","UMAP_2")
+    df$Lineage <- lin
+    df
+  })
+)
+ggplot(umap_df, aes(x = umap_1, y = umap_2, color = pseudotime)) +
+  geom_point(size = 1) +
+  scale_color_viridis_c(option = "plasma", na.value = "grey80") +
+  geom_path(
+    data = curve_df,
+    aes(x = UMAP_1, y = UMAP_2, group = Lineage),
+    color = "black",
+    linewidth = 1
+  ) +
+  ggtitle("All Slingshot lineages (pseudotime flipped if needed)") +
+  theme_minimal(base_size = 16)
 
 library(Seurat)
 library(slingshot)
@@ -125,32 +205,18 @@ library(ggplot2)
 library(dplyr)
 library(ggrepel)
 
-pt_mat    <- slingPseudotime(sce_sce)
-example_cl4 <- which(usc$cl4_like)[1]
-end_clusts <- sapply(colnames(pt_mat), function(lin) {
-  ord       <- slingCurves(sce_sce)[[lin]]$ord
-  sce_sce$seurat_clusters[ ord[length(ord)] ]
-})
-names(end_clusts) <- colnames(pt_mat)
 
-
-target_cluster   <- usc$seurat_clusters[ example_cl4 ]
-chond_lineages   <- names(end_clusts)[ end_clusts == target_cluster ]
-
-message("Chondrogenic lineages: ", paste(chond_lineages, collapse = ", "))
 
 
 pca_coords  <- reducedDims(sce_sce)$PCA
 umap_coords <- reducedDims(sce_sce)$UMAP
 
 
-all_curves    <- slingCurves(sce_sce)
-projected_df  <- bind_rows(
+all_curves <- slingCurves(sce_sce)
+projected_df <- bind_rows(
   lapply(names(all_curves), function(lin) {
-    curve_pca <- all_curves[[lin]]$s
-    nn    <- get.knnx(pca_coords, curve_pca, k = 1)$nn.index[,1]
-    umap  <- umap_coords[nn, , drop=FALSE]
-    df    <- as.data.frame(umap)
+    curve_umap <- all_curves[[lin]]$s 
+    df <- as.data.frame(curve_umap)
     colnames(df) <- c("UMAP_1","UMAP_2")
     df$Lineage <- lin
     df
@@ -177,21 +243,40 @@ cluster_colors <- c(
 
 
 marker_only <- c(
-  "0"  = "ALDH1A2", "1" = "H2BC14", "2" = "TIMP3", "3" = "TAGLN",
-  "4"  = "CCNE2",   "5" = "TOP2A",  "6" = "CXCL14", "7" = "LEF1",
-  "8"  = "BIRC5",   "9" = "CDH1",   "10" = "ACSM3", "11" = "MKI67",
-  "12" = "PCAT1",   "13" = "AFF3"
-)
-go_summary <- c(
-  "0"  = "Adhesion & Hypoxia", "1" = "Chromosome Segregation",
-  "2"  = "Autophagy & Respiration", "3" = "Autophagy & Organelle",
-  "4"  = "DNA Repair & Replication", "5" = "Chromosome Segregation",
-  "6"  = "Hypoxia & Catabolism", "7" = "Autophagy & Lysosome",
-  "8"  = "RNA Splicing", "9" = "Autophagy & Transport",
-  "10" = "GTPase & ECM Assembly", "11" = "Ribosome & Splicing",
-  "12" = "GTPase/TOR & Cilium", "13" = "Ribosome & Splicing"
+  "0"  = "ALDH1A2",  # progenitor / metabolic / retinoic-like 
+  "1"  = "H2BC14",   # histone / chromosome segregation (cell cycle signature)
+  "2"  = "TAGLN",    # contractile / cytoskeleton (smooth muscle / mesenchymal)
+  "3"  = "TIMP3",    # ECM remodelling (chondro/ECM-related)
+  "4"  = "PIF1",     # DNA repair / helicase signature (replication/repair)
+  "5"  = "CCNE2",    # cell-cycle (G1/S regulator)
+  "6"  = "SLC17A1",  # transporter / metabolic response
+  "7"  = "LEF1",     # WNT / lineage regulator (developmental TF)
+  "8"  = "ACSM3",    # metabolism / ECM interactions (cluster-specific)
+  "9"  = "BIRC5",    # proliferation / mitotic signature (survivin)
+  "10" = "CDH1",     # epithelial / adhesion 
+  "11" = "TOP2A",    # mitotic / proliferation 
+  "12" = "NPNT",     # ECM / adhesion (matches actin/adhesion GO)
+  "13" = "AFF3"      # TF / transcriptional regulator 
 )
 
+
+
+go_summary <- c(
+  "0"  = "Small GTPase signaling & Cell adhesion", 
+  "1"  = "Chromosome segregation & DNA replication",
+  "2"  = "Autophagy & Vacuole organization", 
+  "3"  = "Respiration & ATP synthesis",
+  "4"  = "Chromosome segregation & DNA repair",
+  "5"  = "DNA replication & repair",
+  "6"  = "Metabolism & Hypoxia response",
+  "7"  = "Autophagy & Energy metabolism", 
+  "8"  = "GTPase regulation & Cytoskeleton",
+  "9"  = "RNA splicing & Nuclear transport",
+  "10" = "Autophagy & Lysosome organization",
+  "11" = "Ribosome biogenesis & RNA splicing",
+  "12" = "Actin organization & Cell adhesion",
+  "13" = "Ribosome biogenesis & RNA processing"
+)
 
 
 library(dplyr)
@@ -207,34 +292,16 @@ usc$marker           <- unname(marker_only[as.character(usc$seurat_clusters)])
 usc$legend           <- unname(legend_labels[as.character(usc$seurat_clusters)])
 usc$seurat_clusters  <- factor(usc$seurat_clusters)
 
-wmat  <- slingCurveWeights(sce_sce)[, chond_lineages, drop=FALSE]
-ptmat <- slingPseudotime(   sce_sce)[, chond_lineages, drop=FALSE]
-
-usc$pseudo_chond_wt <- rowSums(wmat * ptmat, na.rm=TRUE) / rowSums(wmat, na.rm=TRUE)
+wmat  <- slingCurveWeights(sce_sce)
+ptmat <- slingPseudotime(sce_sce)
 
 
-n_valid_cells     <- colSums(!is.na(ptmat))
-strongest_lineage <- names(which.max(n_valid_cells))
 
-
-projected_strong <- projected_df %>% filter(Lineage == strongest_lineage)
-
-umap_df <- Embeddings(usc, "umap") %>%
-  as.data.frame() %>%
-  mutate(pseudotime = usc$pseudo_chond_wt)
-
-
-geom_other_curves <- geom_path(
-  data      = projected_df %>% filter(Lineage != strongest_lineage),
+geom_all_curves <- geom_path(
+  data = projected_df,
   aes(x = UMAP_1, y = UMAP_2, group = Lineage),
-  color     = "black",
-  linewidth = 1
-)
-geom_strong_curve <- geom_path(
-  data      = projected_strong,
-  aes(x = UMAP_1, y = UMAP_2),
-  color     = "black",
-  linewidth = 1.5
+  color = "black",
+  linewidth = 2
 )
 
 
@@ -242,7 +309,7 @@ p_branch1_labeled <- DimPlot(
   usc, reduction = "umap", group.by = "seurat_clusters", label = FALSE
 ) +
   scale_color_manual(values = cluster_colors) +
-  ggtitle("Chondrogenic lineages") +
+  ggtitle("All lineages (by clusters)") +
   theme_minimal(base_size = 16) +
   theme(
     plot.title     = element_text(size = 18, face = "bold", hjust = 0.5),
@@ -250,8 +317,7 @@ p_branch1_labeled <- DimPlot(
     axis.title     = element_text(size = 16),
     legend.position = "none"
   ) +
-  geom_other_curves +
-  geom_strong_curve +
+  geom_all_curves +
   {
     centers1 <- Embeddings(usc, "umap") %>%
       as.data.frame() %>%
@@ -264,27 +330,24 @@ p_branch1_labeled <- DimPlot(
       fill = "white", color = "black", fontface = "bold", size = 8,
       box.padding = 0.5, point.padding = 0.3, segment.color = NA
     )
-  } +
-  guides(color = "none", fill = "none")
+  }
+
 
 
 legend_labels <- go_summary[ names(cluster_colors) ]
 
 p_branch2_labeled <- DimPlot(
-  usc,
-  reduction = "umap",
-  group.by = "seurat_clusters",   
-  label = FALSE
+  usc, reduction = "umap", group.by = "seurat_clusters", label = FALSE
 ) +
   scale_color_manual(
     values = cluster_colors,
-    breaks = names(cluster_colors),       
-    labels = legend_labels               
+    breaks = names(cluster_colors),
+    labels = go_summary[names(cluster_colors)]
   ) +
   guides(
     color = guide_legend(override.aes = list(size = 6, stroke = 0.5))
   ) +
-  ggtitle("Differentiation trajectories") +
+  ggtitle("Differentiation trajectories (all lineages)") +
   theme_minimal(base_size = 16) +
   theme(
     plot.title   = element_text(size = 18, face = "bold", hjust = 0.5),
@@ -293,8 +356,7 @@ p_branch2_labeled <- DimPlot(
     legend.title = element_blank(),
     legend.text  = element_text(size = 12)
   ) +
-  geom_other_curves +
-  geom_strong_curve +
+  geom_all_curves +
   {
     centers2 <- Embeddings(usc, "umap") %>%
       as.data.frame() %>%
@@ -320,15 +382,25 @@ p_branch2_labeled <- DimPlot(
       segment.color= NA
     )
   }
+pseudo_all <- rowMeans(pt_mat, na.rm = TRUE)
+usc$pseudo_all <- rowMeans(pt_mat, na.rm = TRUE)
+pseudo <- usc$pseudo_all
+pseudo_norm <- (pseudo - min(pseudo, na.rm=TRUE)) / 
+  (max(pseudo, na.rm=TRUE) - min(pseudo, na.rm=TRUE))
 
+pseudo_for_plot <- 1 - pseudo_norm    
+
+usc$pseudo_plot <- pseudo_for_plot
+
+umap_df <- Embeddings(usc, "umap") %>% as.data.frame() %>%
+  mutate(pseudotime = usc$pseudo_plot)
 
 
 p_branch3 <- ggplot(umap_df, aes(x = umap_1, y = umap_2, color = pseudotime)) +
   geom_point(size = 1) +
   scale_color_viridis_c(option = "plasma", name = "Pseudotime") +
-  geom_other_curves +
-  geom_strong_curve +
-  ggtitle("Chondrogenic pseudotime") +
+  geom_all_curves +
+  ggtitle("All pseudotime trajectories") +
   theme_minimal(base_size = 16) +
   theme(
     plot.title   = element_text(size = 18, face = "bold", hjust = 0.5),
@@ -337,6 +409,7 @@ p_branch3 <- ggplot(umap_df, aes(x = umap_1, y = umap_2, color = pseudotime)) +
     legend.title = element_text(size = 14, face = "bold"),
     legend.text  = element_text(size = 12)
   )
+
 
 
 umap_mat <- Embeddings(usc, "umap")
@@ -416,11 +489,6 @@ p2_axes
 p3_axes
 
 
-
-
-
-
-
 p_violin <- VlnPlot(
   usc,
   features = "cl4_correlation",
@@ -493,3 +561,4 @@ p_sox_heat <- ggplot(df_long, aes(x = cluster, y = gene, fill = z_expr)) +
   )
 
 print(p_sox_heat)
+
