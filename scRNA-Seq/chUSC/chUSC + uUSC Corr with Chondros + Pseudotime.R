@@ -194,7 +194,7 @@ ggplot(umap_df, aes(x = umap_1, y = umap_2, color = pseudotime)) +
     color = "black",
     linewidth = 1
   ) +
-  ggtitle("All Slingshot lineages (pseudotime flipped if needed)") +
+  ggtitle("All Slingshot lineages") +
   theme_minimal(base_size = 16)
 
 library(Seurat)
@@ -309,7 +309,7 @@ p_branch1_labeled <- DimPlot(
   usc, reduction = "umap", group.by = "seurat_clusters", label = FALSE
 ) +
   scale_color_manual(values = cluster_colors) +
-  ggtitle("All lineages (by clusters)") +
+  ggtitle("Lineages by clusters") +
   theme_minimal(base_size = 16) +
   theme(
     plot.title     = element_text(size = 18, face = "bold", hjust = 0.5),
@@ -347,7 +347,7 @@ p_branch2_labeled <- DimPlot(
   guides(
     color = guide_legend(override.aes = list(size = 6, stroke = 0.5))
   ) +
-  ggtitle("Differentiation trajectories (all lineages)") +
+  ggtitle("Differentiation trajectories") +
   theme_minimal(base_size = 16) +
   theme(
     plot.title   = element_text(size = 18, face = "bold", hjust = 0.5),
@@ -400,7 +400,7 @@ p_branch3 <- ggplot(umap_df, aes(x = umap_1, y = umap_2, color = pseudotime)) +
   geom_point(size = 1) +
   scale_color_viridis_c(option = "plasma", name = "Pseudotime") +
   geom_all_curves +
-  ggtitle("All pseudotime trajectories") +
+  ggtitle("Pseudotime trajectories") +
   theme_minimal(base_size = 16) +
   theme(
     plot.title   = element_text(size = 18, face = "bold", hjust = 0.5),
@@ -487,6 +487,11 @@ p3_axes <- add_umap_axes(p_branch3) +
 p1_axes
 p2_axes
 p3_axes
+
+
+
+
+
 
 
 p_violin <- VlnPlot(
