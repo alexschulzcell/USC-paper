@@ -1,4 +1,4 @@
-# Single-cell dissection of urine-derived stem cell hierarchies reveals robust chondrogenesis and clinical scalability
+# Single-cell analysis reveals heterogeneous differentiation trajectories and predominant cartilage-like states in human urine-derived stem cells
 
 This repository contains the analysis scripts associated with the manuscript.
 
