@@ -1,151 +1,115 @@
-# "Single-cell dissection of urine-derived stem cell hierarchies reveals robust chondrogenesis and clinical scalability" 
+# Single-cell dissection of urine-derived stem cell hierarchies reveals robust chondrogenesis and clinical scalability
 
-This repository contains all R scripts used for the analysis of RNA-Seq, bulk RNA-Seq, qPCR associated with the manuscript.
+This repository contains the analysis scripts associated with the manuscript.
 
----
+The repository is organized into three main sections:
 
-## Repository organization
-
-The repository is organized into three main folders:
-
-- `scRNA-Seq/` – single-cell RNA-seq analyses  
-- `bulkRNA-Seq/` – bulk RNA-seq analyses  
-- `qPCR/` – quantitative PCR analyses
+- `scRNA-Seq/` – single-cell RNA-seq analyses
+- `bulkRNA-Seq/` – bulk RNA-seq analyses
+- `qPCR/` – qPCR analyses
 
 ---
 
-## scRNA-Seq
+## Revision-focused repository structure
 
-### **uUSC (undifferentiated USC)**
+The current public version of the repository is centered on the **revision analysis workflow**.
 
-| Script | Description |
-|---|---|
-| `uUSCs scRNA-Seq pipeline.R` | Full scRNA-seq pipeline for undifferentiated USC cells. |
-| `uUSC Cellcycle analysis.R` | Cell cycle scoring for undifferentiated USC cells. |
-| `uUSC Marker Genes.R` | Identification of marker genes in uUSC cells. |
+### Main revision pipeline
 
----
+The revised single-cell workflow is located in:
 
-### **chUSC (chondrogenically induced USC)**
+`scRNA-Seq/revision/`
 
-| Script | Description |
-|---|---|
-| `chRefCode.R` | Code for chondrogenic reference dataset processing. |
-| `chRef QC.R` | Quality control of the chondrogenic reference dataset. |
-| `chRef SCT.R` | SCTransform normalization of the chondrogenic reference dataset. |
-| `chUSC + uUSC merge.R` | Merge chUSC and uUSC single-cell datasets. |
-| `chUSCuUSC SCT + chRefMapping.R` | SCTransform normalization and mapping of chUSC/uUSC to chondrogenic reference. |
-| `chUSCuUSC mapped to chRef GOsBP + Cluster.R` | GO-BP from merged uUSC and chUSC dataset mapped to chondrogenic reference. |
-| `chUSC + uUSC Corr with Chondros + Pseudotime.R` | Correlation analysis between merged chUSC and uUSC with chondrocytes; pseudotime trajectory analysis. |
-| `chUSC GO figures.R` | Generate gene ontology figures of chondrocyte-related terms for chUSC cells. |
+Key files:
 
----
+- `00_revision_config.R` – central configuration file for local input paths
+- `00_revision_style_and_utils.R` – shared plotting and helper functions
+- `01_uUSC_revision_pipeline.R` – preprocessing and clustering of undifferentiated USC
+- `02_uUSC_annotation_and_developmental_potential.R` – marker-based annotation and CytoTRACE2 analysis
+- `03_chondrogenic_USC_revision_pipeline.R` – preprocessing and clustering of chondrogenically differentiated USC
+- `04_cartilage_reference_build_and_annotation.R` – healthy cartilage reference construction and annotation
+- `05_integrate_uUSC_chUSC_and_map_to_reference.R` – integration of uUSC and chUSC and mapping to reference
+- `06_chondrogenic_state_scores_and_artifact_checks.R` – lineage and chondrogenic state scoring
+- `07_pseudotime_revision.R` – pseudotime analysis
+- `08_revision_singlecell_figure_support.R` – helper code for revision figures
+- `09_marker_pipeline.R` – marker-based cluster summaries along pseudotime
+- `run_revision_pipeline.R` – master script to run the revision workflow
 
-### **QC**
+A revision bulk RNA-seq volcano plotting script is located in:
 
-| Script | Description |
-|---|---|
-| `scQC.R` | General single-cell quality control analysis. |
-| `BulkUp Score.R` | Generate and map a score to show concordance with bulk RNA dataset. |
+`bulkRNA-Seq/revision/10_bulkVolcanos.R`
 
 ---
 
-## bulkRNA-Seq
+## How to run the revision pipeline
 
-| Script | Description |
-|---|---|
-| `3D PCA.R` | 3D principal component analysis of bulk RNA-seq samples. |
-| `DESeq2 chDiff.R` | Differential expression analysis of chondrogenic USC vs control using DESeq2. |
-| `DESeq2 oDiff.R` | Differential expression analysis of osteogenic USC vs control using DESeq2. |
-| `diffVolcano.R` | Generate volcano plots for differential expression results. |
+### 1. Configure local paths
 
----
+Before running the analysis, edit:
 
-## qPCR
+`scRNA-Seq/revision/00_revision_config.R`
 
-| Script | Description |
-|---|---|
-| `qPCR (USC differentation).R` | qPCR analysis of USC differentiation experiments. |
-| `qPCR (FBSvsHS).R` | qPCR analysis comparing FBS vs HS culture conditions. |
+This file is intended as a **template**.  
+Machine-specific local file paths are **not included** in the public repository.
 
----
+Users should add their own local paths to the required input files before running the scripts.
 
-## Suggested Running Order
+### 2. Run the scripts
 
-### scRNA-Seq
+The main revision workflow can be executed from:
 
-1. **uUSC characterisation and stemness analysis:**  
-   `uUSCs scRNA-Seq pipeline.R` → `uUSC Cellcycle analysis.R` → `uUSC Marker Genes.R`
+`scRNA-Seq/revision/run_revision_pipeline.R`
 
-2. **Cartilage reference preparation:**  
-   `chRefCode.R` → `chRef QC.R` → `chRef SCT.R`
+This script runs the revision analysis in sequential order.
 
-3. **Merge uUSC and chUSC and map to chondrocyte reference:**  
-   `chUSC + uUSC merge.R` → `chUSCuUSC SCT + chRefMapping.R`
+### 3. Output
 
-4. **Correlation to chondrocytes and chondrogenic differentiation in pseudotime:**  
-   `chUSCuUSC mapped to chRef GOsBP + Cluster.R` → `chUSC + uUSC Corr with Chondros + Pseudotime.R` → `chUSC GO figures.R`
+Pipeline outputs are written to:
 
-### bulkRNA-Seq
+`scRNA-Seq/revision/revision_outputs/`
 
-1. `3D PCA.R`  
-2. `DESeq2 chDiff.R` / `DESeq2 oDiff.R`  
-3. `diffVolcano.R`
-
-### qPCR
-
-1. `qPCR (USC differentation).R`  
-2. `qPCR (FBSvsHS).R`
+These generated result files are not required to be version-controlled.
 
 ---
 
-## Repository tree 
+## Notes on data availability
 
-- **scRNA-Seq/**
-  - **QC/**
-    - [`scQC.R`](scRNA-Seq/QC/scQC.R)
-    - [`BulkUp Score.R`](scRNA-Seq/QC/BulkUp%20Score.R)
-  - **uUSC/** (undifferentiated USC)
-    - [`uUSCs scRNA-Seq pipeline.R`](scRNA-Seq/uUSC/uUSCs%20scRNA-Seq%20pipeline.R)
-    - [`uUSC Cellcycle analysis.R`](scRNA-Seq/uUSC/uUSC%20Cellcycle%20analysis.R)
-    - [`uUSC Marker Genes.R`](scRNA-Seq/uUSC/uUSC%20Marker%20Genes.R)
-  - **chUSC/** (chondrogenically induced USC)
-    - [`chRefCode.R`](scRNA-Seq/chUSC/chRefCode.R)
-    - [`chRef QC.R`](scRNA-Seq/chUSC/chRef%20QC.R)
-    - [`chRef SCT.R`](scRNA-Seq/chUSC/chRef%20SCT.R)
-    - [`chUSC + uUSC merge.R`](scRNA-Seq/chUSC/chUSC%20+%20uUSC%20merge.R)
-    - [`chUSCuUSC SCT + chRefMapping.R`](scRNA-Seq/chUSC/chUSCuUSC%20SCT%20+%20chRefMapping.R)
-    - [`chUSCuUSC mapped to chRef GOsBP + Cluster.R`](scRNA-Seq/chUSC/chUSCuUSC%20mapped%20to%20chRef%20GOsBP%20+%20Cluster.R)
-    - [`chUSC + uUSC Corr with Chondros + Pseudotime.R`](scRNA-Seq/chUSC/chUSC%20+%20uUSC%20Corr%20with%20Chondros%20+%20Pseudotime.R)
-    - [`chUSC GO figures.R`](scRNA-Seq/chUSC/chUSC%20GO%20figures.R)
+The repository contains the analysis code, but does not include all raw or intermediate input files required to run every script end-to-end.
 
-- **bulkRNA-Seq/**
-  - [`3D PCA.R`](bulkRNA-Seq/3D%20PCA.R)
-  - [`DESeq2 chDiff.R`](bulkRNA-Seq/DESeq2%20chDiff.R)
-  - [`DESeq2 oDiff.R`](bulkRNA-Seq/DESeq2%20oDiff.R)
-  - [`diffVolcano.R`](bulkRNA-Seq/diffVolcano.R)
+Users may need to provide:
 
-- **qPCR/**
-  - [`qPCR (USC differentation).R`](qPCR/qPCR%20(USC%20differentation).R)
-  - [`qPCR (FBSvsHS).R`](qPCR/qPCR%20(FBSvsHS).R)
+- undifferentiated USC input matrices and metadata
+- chondrogenically differentiated USC input matrices and metadata
+- healthy cartilage reference input files
+- bulk RNA-seq differential expression result tables
 
+These input locations should be defined locally in `00_revision_config.R`.
 
-## Required packages (R 4.5.1)
+---
 
-| Package / Tool          |                            Version |
-| ----------------------- | ---------------------------------: |
-| Seurat                  |                              5.3.0 |
-| ggplot2                 |                              3.5.2 |
-| ggrepel                 |                              0.9.6 |
-| viridis                 |                              0.6.5 |
-| RColorBrewer            |                              1.1.3 |
-| AUCell                  |                             1.30.1 |
-| CytoTRACE2              |                              1.1.0 |
-| VIPER                   |                             1.42.0 |
-| DoRothEA (A/B regulons) |                             1.20.0 |
-| Slingshot               |                             2.16.0 |
-| clusterProfiler         |                             4.16.0 |
-| DESeq2                  |                             1.48.1 |
-| org.Hs.eg.db            |                             3.21.0 |
-| plotly                  | 							4.11.0 |
-| htmlwidgets             | 							 1.6.4 |
+## Repository overview
+
+### `scRNA-Seq/`
+Contains the public revision single-cell workflow in `scRNA-Seq/revision/`.
+
+### `bulkRNA-Seq/`
+Contains bulk RNA-seq scripts, including the revision volcano plot script in `bulkRNA-Seq/revision/`.
+
+### `qPCR/`
+Contains qPCR analysis scripts associated with the manuscript.
+
+---
+
+## Package environment
+
+The analyses were prepared in R and rely on a set of commonly used single-cell and transcriptomics packages, including Seurat, ggplot2, CytoTRACE2, Slingshot, DESeq2, and related dependencies.
+
+Because package versions may differ between systems, users are encouraged to document their local session information before reproducing the workflow.
+
+---
+
+## Reproducibility note
+
+For the public repository version, machine-specific local paths and private directory structures were removed from the scripts and replaced by a central configuration-based setup.
+
+This restructuring was done to improve portability and reproducibility of the revision workflow.
