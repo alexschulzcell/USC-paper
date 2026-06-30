@@ -284,8 +284,7 @@ for (exp in experiments) {
   message("Processed: ", exp_prefix, "  (rows in combined: ", nrow(combined), ")")
 }  
 
-message("Sheet names to be written:")
-print(names(all_sheets))
+message("Sheet names to be written: ", paste(names(all_sheets), collapse = ", "))
 
 write_xlsx(all_sheets,
            "all_experiments_qPCR.xlsx")

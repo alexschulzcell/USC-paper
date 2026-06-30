@@ -12,7 +12,12 @@ scripts_to_run <- c(
   "06_chondrogenic_state_scores_and_artifact_checks.R",
   "07_pseudotime_revision.R",
   "08_revision_singlecell_figure_support.R",
-  "09_marker_pipeline.R"
+  "09_marker_pipeline.R",
+  "10_pseudotime_epithelial_subset.R",
+  "11_pseudotime_epithelial_reintegrated.R",
+  "12_cdh1_dynamics.R",
+  "13_deg_supplementary_table.R",
+  "14_atlas_mapping_probabilistic.R"
 )
 
 for (script_name in scripts_to_run) {

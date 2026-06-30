@@ -966,7 +966,7 @@ df_loser <- filtered_cells %>%
 library(ggplot2)
 
 rho_winner <- cor(df_winner$CytoTRACE2_Score, df_winner$Module_Score, method = "spearman")
-rho_winner_lbl <- paste0("Spearman ρ = ", round(rho_winner, 2))
+rho_winner_lbl <- paste0("Spearman rho = ", round(rho_winner, 2))
 
 p_winner <- ggplot(df_winner, aes(x = CytoTRACE2_Score, y = Module_Score, color = Stemness_Group)) +
   geom_point(alpha = 0.5) +
@@ -986,7 +986,7 @@ p_winner <- ggplot(df_winner, aes(x = CytoTRACE2_Score, y = Module_Score, color 
   scale_color_viridis_d(option = "plasma")
 
 rho_loser <- cor(df_loser$CytoTRACE2_Score, df_loser$Module_Score, method = "spearman")
-rho_loser_lbl <- paste0("Spearman ρ = ", round(rho_loser, 2))
+rho_loser_lbl <- paste0("Spearman rho = ", round(rho_loser, 2))
 
 p_loser <- ggplot(df_loser, aes(x = CytoTRACE2_Score, y = Module_Score, color = Stemness_Group)) +
   geom_point(alpha = 0.5) +

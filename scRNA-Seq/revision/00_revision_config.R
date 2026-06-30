@@ -1,7 +1,8 @@
 # =========================================================
 # 00_revision_config.R
 # Central configuration for the public revision pipeline
-# Edit only this file to point to your local input data
+# Public defaults live here; local input paths can be set in
+# 00_revision_config.local.R, which is ignored by Git.
 # =========================================================
 
 # project root:
@@ -39,8 +40,9 @@ require_input <- function(x, name = deparse(substitute(x))) {
   if (length(x) != 1 || is.na(x) || !nzchar(x)) {
     stop(
       paste0(
-        "Input path '", name, "' is not set in 00_revision_config.R.\n",
-        "Please edit the config file before running the pipeline."
+        "Input path '", name, "' is not set.\n",
+        "Please create scRNA-Seq/revision/00_revision_config.local.R ",
+        "and define the local input_paths entry before running the pipeline."
       ),
       call. = FALSE
     )
@@ -72,6 +74,16 @@ input_paths <- list(
   bulk_osteo_deg   = NA_character_,
   bulk_chondro_deg = NA_character_
 )
+
+# Optional local override:
+# Create scRNA-Seq/revision/00_revision_config.local.R on your own computer to
+# define local input_paths. That file is ignored by Git and should not be
+# committed.
+local_config <- file.path(revision_dir, "00_revision_config.local.R")
+if (file.exists(local_config)) {
+  source(local_config)
+  message("Loaded local config override: ", local_config)
+}
 
 message("Config loaded.")
 message("revision_dir: ", revision_dir)

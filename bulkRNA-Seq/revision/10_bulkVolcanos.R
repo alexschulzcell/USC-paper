@@ -1,4 +1,4 @@
-source(file.path("..", "..", "scRNA-Seq", "revision", "00_revision_config.R"))
+source(file.path("scRNA-Seq", "revision", "00_revision_config.R"))
 
 suppressPackageStartupMessages({
   library(ggplot2)
@@ -23,7 +23,7 @@ create_volcano_plot <- function(file_path, condition_label, marker_genes, colors
   y_max_data <- max(-log10(deg_table_clean$padj), na.rm = TRUE)
   y_cap <- ceiling(y_max_data / 10) * 10
   
-  message("Max -log10(padj): ", round(y_max_data, 1), " -> y_cap gesetzt auf: ", y_cap)
+  message("Max -log10(padj): ", round(y_max_data, 1), " -> y-axis cap set to: ", y_cap)
   
   deg_table_clean <- deg_table_clean %>%
     mutate(
@@ -68,7 +68,7 @@ create_volcano_plot <- function(file_path, condition_label, marker_genes, colors
     scale_y_continuous(
       limits = c(0, y_cap),
       breaks = scales::pretty_breaks(n = 6),
-      labels = function(x) ifelse(x == y_cap, paste0("≥", y_cap), x),
+      labels = function(x) ifelse(x == y_cap, paste0(">=", y_cap), x),
       expand = expansion(mult = c(0, 0.02))
     ) +
     labs(
@@ -92,6 +92,7 @@ create_volcano_plot <- function(file_path, condition_label, marker_genes, colors
 
 osteo_path <- require_input(input_paths$bulk_osteo_deg, "input_paths$bulk_osteo_deg")
 chondro_path <- require_input(input_paths$bulk_chondro_deg, "input_paths$bulk_chondro_deg")
+dir.create(output_path("bulk"), recursive = TRUE, showWarnings = FALSE)
 
 osteo_markers <- c("RUNX2", "SP7", "ALPL", "BGLAP", "SPP1")
 osteo_colors <- c(
@@ -109,6 +110,8 @@ volcano_osteo <- create_volcano_plot(
 )
 
 print(volcano_osteo)
+ggsave(output_path("bulk", "Fig_bulk_volcano_osteoUSC_vs_USC.pdf"),
+       volcano_osteo, width = 7, height = 5, units = "in", device = cairo_pdf)
 
 chondro_markers <- c("SOX9", "SOX5", "SOX6", "COL2A1", "COMP", "MATN3", "CILP", "PRG4")
 chondro_colors <- c(
@@ -126,3 +129,5 @@ volcano_chondro <- create_volcano_plot(
 )
 
 print(volcano_chondro)
+ggsave(output_path("bulk", "Fig_bulk_volcano_chondroUSC_vs_USC.pdf"),
+       volcano_chondro, width = 7, height = 5, units = "in", device = cairo_pdf)

@@ -8,6 +8,7 @@
 # --- pipeline outputs (regenerated locally, not version-controlled) ---
 scRNA-Seq/revision/revision_outputs/
 revision_outputs/
+scRNA-Seq/revision/00_revision_config.local.R
 
 # --- large / intermediate data objects (provided locally, see 00_revision_config.R) ---
 *.rds

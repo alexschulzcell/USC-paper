@@ -97,15 +97,6 @@ reference <- RunUMAP(reference, dims = 1:30, verbose = FALSE)
 
 saveRDS(reference, output_path("reference", "reference_cartilage_norm_only.rds"))
 
-ref_markers <- FindAllMarkers(
-  reference,
-  assay = "SCT",
-  only.pos = TRUE,
-  min.pct = 0.25,
-  logfc.threshold = 0.25
-)
-write.csv(ref_markers, output_path("reference", "reference_markers_all_clusters.csv"), row.names = FALSE)
-
 chondro_panels <- list(
   Homeostatic_Articular = c("PRG4", "CILP", "FRZB", "CRTAC1", "MATN3"),
   Mature_Chondrocyte = c("SOX9", "SOX5", "SOX6", "COL2A1", "ACAN", "COMP"),

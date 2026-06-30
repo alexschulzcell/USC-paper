@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the associated manuscript or preprint."
+title: "A single-donor proof-of-concept single-cell analysis maps heterogeneous differentiation trajectories toward cartilage-like states in human urine-derived stem cells"
+authors:
+  - family-names: Schulz
+    given-names: Alexander
+  - family-names: Brockmann
+    given-names: Emily M.
+  - family-names: Zentgraf
+    given-names: Miriam
+  - family-names: Baur
+    given-names: Andreas S.
+  - family-names: Uebe
+    given-names: Steffen
+  - family-names: Ekici
+    given-names: Arif B.
+  - family-names: Dedden
+    given-names: Mark
+  - family-names: Zundler
+    given-names: Sebastian
+  - family-names: Thiel
+    given-names: Christian T.
+doi: 10.1101/2025.09.26.678723
+url: "https://github.com/alexschulzcell/USC-paper"
+license: MIT

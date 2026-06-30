@@ -1,134 +1,179 @@
-# Single-cell analysis reveals heterogeneous differentiation trajectories and predominant cartilage-like states in human urine-derived stem cells
+# A single-donor proof-of-concept single-cell analysis maps heterogeneous differentiation trajectories toward cartilage-like states in human urine-derived stem cells
 
-This repository contains the analysis scripts associated with the manuscript above.
+This repository contains the analysis code accompanying the final Revision 2 manuscript:
 
-> **Scope and interpretation.** This is a **single-donor, proof-of-concept** study (n = 1 donor).
-> The analyses are **hypothesis-generating** and are intended to describe and explore the
-> transcriptional states and candidate differentiation trajectories of urine-derived stem
-> cells (USC) in this donor. They are **not** powered for population-level or statistically
-> generalizable conclusions. Please interpret all results accordingly.
+> Schulz A, Brockmann EM, Zentgraf M, Baur AS, Uebe S, Ekici AB, Dedden M, Zundler S, Thiel CT.
+> *A single-donor proof-of-concept single-cell analysis maps heterogeneous differentiation trajectories toward cartilage-like states in human urine-derived stem cells.*
 
----
+Repository URL: <https://github.com/alexschulzcell/USC-paper>
+
+## Scope and interpretation
+
+This is a **single-donor, proof-of-concept** study (**n = 1 donor**). The analyses are **hypothesis-generating**. They describe transcriptional states, candidate differentiation trajectories, and cartilage-reference similarity in this donor. They are not powered for donor-independent, population-level, or translational conclusions.
+
+The final manuscript interpretation is deliberately conservative:
+
+- USC differentiation is heterogeneous.
+- A candidate transient, aggregation-associated state is associated with **CDH1** expression.
+- Pseudotime is interpreted qualitatively because fine-grained ordering is not fully robust.
+- Only a minority of cells show confident transcriptional similarity to mature/articular cartilage reference states.
 
 ## Data availability
 
 | Dataset | Accession |
 |---|---|
-| Single-cell RNA-seq (uUSC / chUSC) | **GEO [GSE307232](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE307232)** |
-| Bulk RNA-seq | **GEO [GSE306729](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE306729)** |
-| Healthy cartilage reference (Huang et al.) | **GEO [GSE220243](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE220243)** |
+| Single-cell RNA-seq, uUSC and chUSC | GEO [GSE307232](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE307232) |
+| Bulk RNA-seq | GEO [GSE306729](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE306729) |
+| Healthy cartilage reference, Huang et al. | GEO [GSE220243](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE220243) |
 
-Preprint: **bioRxiv [10.1101/2025.09.26.678723](https://doi.org/10.1101/2025.09.26.678723)**
+Preprint DOI: [10.1101/2025.09.26.678723](https://doi.org/10.1101/2025.09.26.678723)
 
-The repository contains the **analysis code only**. Raw and intermediate input files
-(count matrices, metadata, reference data, DE tables) are **not** version-controlled here;
-they are obtained from the GEO accessions above and referenced via local paths in the
-configuration file (see *How to run*).
+The repository contains **code only**. Raw sequencing data, intermediate R objects, generated figures, and generated supplementary workbooks are not version-controlled.
 
----
+## Repository layout
 
-## Repository structure
-
-```
+```text
 .
-├── README.md
-├── LICENSE                          # MIT
-├── package_versions_revision.csv    # package versions used for the revision analyses
-├── sessionInfo_revision.txt         # R sessionInfo() for the revision analyses
-├── scRNA-Seq/
-│   ├── QC/                          # single-cell QC scripts
-│   ├── uUSC/                        # undifferentiated USC (legacy R1 scripts)
-│   ├── chUSC/                       # chondrogenic USC + cartilage reference (legacy R1 scripts)
-│   └── revision/                    # >>> main public revision pipeline (R2) <<<
-├── bulkRNA-Seq/
-│   ├── *.R                          # legacy bulk DESeq2 / volcano scripts
-│   └── revision/10_bulkVolcanos.R   # revision bulk volcano plot
-└── qPCR/                            # qPCR analysis scripts
+|-- README.md
+|-- LICENSE
+|-- CITATION.cff
+|-- package_versions_revision.csv
+|-- sessionInfo_revision.txt
+|-- scRNA-Seq/
+|   `-- revision/                  # main final R2 single-cell workflow
+|-- bulkRNA-Seq/
+|   `-- revision/10_bulkVolcanos.R # final bulk volcano support
+|-- qPCR/                          # qPCR support scripts
+|-- docs/                          # manuscript-to-code and provenance notes
+`-- archive/
+    `-- legacy_R1/                 # older scripts kept for transparency only
 ```
 
-The current public version of the repository is centered on the **revision analysis
-workflow** in `scRNA-Seq/revision/`. The legacy directories (`scRNA-Seq/uUSC/`,
-`scRNA-Seq/chUSC/`, top-level `bulkRNA-Seq/*.R`) are kept for transparency and document
-the original (Revision 1) analyses.
+## Main final R2 workflow
 
-### Main revision pipeline (`scRNA-Seq/revision/`)
+The public single-cell workflow is in `scRNA-Seq/revision/`.
 
-| Script | Purpose |
-|---|---|
-| `00_revision_config.R` | Central configuration — **the only file you edit** to set local input paths |
-| `00_revision_style_and_utils.R` | Shared plotting and helper functions |
-| `01_uUSC_revision_pipeline.R` | Preprocessing and clustering of undifferentiated USC |
-| `02_uUSC_annotation_and_developmental_potential.R` | Marker-based annotation and CytoTRACE2 analysis |
-| `03_chondrogenic_USC_revision_pipeline.R` | Preprocessing and clustering of chondrogenic USC |
-| `04_cartilage_reference_build_and_annotation.R` | Healthy cartilage reference construction and annotation |
-| `05_integrate_uUSC_chUSC_and_map_to_reference.R` | Integration of uUSC + chUSC and mapping to reference |
-| `06_chondrogenic_state_scores_and_artifact_checks.R` | Lineage and chondrogenic state scoring + artifact checks |
-| `07_pseudotime_revision.R` | Pseudotime analysis |
-| `08_revision_singlecell_figure_support.R` | Helper code for revision figures |
-| `09_marker_pipeline.R` | Marker-based cluster summaries along pseudotime |
-| `run_revision_pipeline.R` | Master script that sources the steps in order |
+| Step | Script | Purpose |
+|---:|---|---|
+| 00 | `00_revision_config.R` | Central public input-path defaults; local paths are supplied via the ignored `00_revision_config.local.R` override. |
+| 00 | `00_revision_style_and_utils.R` | Shared plotting theme and helper functions. |
+| 01 | `01_uUSC_revision_pipeline.R` | uUSC import, QC, normalization, clustering, markers. |
+| 02 | `02_uUSC_annotation_and_developmental_potential.R` | uUSC programme scores, cell-cycle context, CytoTRACE2 projection, enrichment support. |
+| 03 | `03_chondrogenic_USC_revision_pipeline.R` | chUSC import, QC, normalization, clustering, markers. |
+| 04 | `04_cartilage_reference_build_and_annotation.R` | Healthy cartilage reference atlas build and marker-panel annotation. |
+| 05 | `05_integrate_uUSC_chUSC_and_map_to_reference.R` | uUSC/chUSC integration and cartilage-reference label transfer. |
+| 06 | `06_chondrogenic_state_scores_and_artifact_checks.R` | Chondrogenic, fibrocartilage, hypertrophic, contractile, and mesenchymal state scores. |
+| 07 | `07_pseudotime_revision.R` | Initial Slingshot pseudotime analysis. |
+| 08 | `08_revision_singlecell_figure_support.R` | Shared figure-support functions for single-cell panels. |
+| 09 | `09_marker_pipeline.R` | Integrated cluster markers linked to coarse pseudotime bins. |
+| 10 | `10_pseudotime_epithelial_subset.R` | Pseudotime after excluding off-trajectory clusters on the existing embedding. |
+| 11 | `11_pseudotime_epithelial_reintegrated.R` | Strict re-integration, re-clustering, re-embedding, and pseudotime of the epithelial-derived subset. |
+| 12 | `12_cdh1_dynamics.R` | CDH1 and TOP2A dynamics across qualitative pseudotime. |
+| 13 | `13_deg_supplementary_table.R` | Final cluster annotation and complete DEG supplementary workbook support. |
+| 14 | `14_atlas_mapping_probabilistic.R` | Probabilistic cartilage-atlas mapping summaries and confidence-threshold plots. |
 
-The revision bulk RNA-seq volcano script is `bulkRNA-Seq/revision/10_bulkVolcanos.R`.
+Run all final single-cell steps from the repository root:
 
----
+```r
+source("scRNA-Seq/revision/run_revision_pipeline.R")
+```
 
-## How to run the revision pipeline
+or:
 
-### 1. Obtain the input data
-Download the relevant files from the GEO accessions listed under *Data availability*.
+```bash
+Rscript scRNA-Seq/revision/run_revision_pipeline.R
+```
 
-### 2. Configure local paths
-Edit **only** `scRNA-Seq/revision/00_revision_config.R`. It defines an `input_paths`
-list whose entries default to `NA`; fill in the paths to your local copies of the input
-files. Machine-specific paths are intentionally **not** stored in this repository.
+Important: run from the **repository root**. The scripts intentionally use root-relative paths.
 
-### 3. Run
-Run the workflow from `scRNA-Seq/revision/run_revision_pipeline.R`, which sources the
-numbered steps in sequence. Set the working directory to the repository root (or to
-`scRNA-Seq/revision/`; the config attempts to recover the project root automatically).
+## Inputs
 
-### 4. Output
-Outputs are written to `scRNA-Seq/revision/revision_outputs/` (git-ignored, regenerated
-locally).
+Before running the workflow, create a local override file:
 
----
+```text
+scRNA-Seq/revision/00_revision_config.local.R
+```
+
+This file is ignored by Git. Use it to fill in the `input_paths` list with local paths to:
+
+- uUSC matrix, gene annotation, and cell metadata files from GSE307232.
+- chUSC matrix, gene annotation, and cell metadata files from GSE307232.
+- the normal-cartilage reference directory from GSE220243.
+- bulk differential-expression result tables used for the final volcano support.
+
+Minimal template:
+
+```r
+input_paths$uusc_matrix <- "path/to/GSM9219594_uDGE_count_matrix.mtx.gz"
+input_paths$uusc_genes <- "path/to/GSM9219594_uDGE_all_genes.csv.gz"
+input_paths$uusc_metadata <- "path/to/GSM9219594_uDGE_cell_metadata.csv.gz"
+
+input_paths$chusc_matrix <- "path/to/GSM9219595_chDGE_count_matrix.mtx.gz"
+input_paths$chusc_genes <- "path/to/GSM9219595_chDGE_all_genes.csv.gz"
+input_paths$chusc_metadata <- "path/to/GSM9219595_chDGE_cell_metadata.csv.gz"
+
+input_paths$cartilage_reference_dir <- "path/to/GSE220243_reference_directory"
+
+# Optional, only needed for the bulk volcano support script:
+input_paths$bulk_osteo_deg <- "path/to/bulk_osteogenic_DESeq2_results.xlsx"
+input_paths$bulk_chondro_deg <- "path/to/bulk_chondrogenic_DESeq2_results.xlsx"
+```
+
+Generated outputs are written under:
+
+```text
+scRNA-Seq/revision/revision_outputs/
+```
+
+This folder is ignored by Git.
+
+## Bulk RNA-seq and qPCR support
+
+The final bulk volcano support script is:
+
+```text
+bulkRNA-Seq/revision/10_bulkVolcanos.R
+```
+
+The qPCR support scripts are:
+
+```text
+qPCR/USC_differentiation_qPCR.R
+qPCR/FBS_vs_HS_qPCR.R
+```
+
+These scripts require local count or QuantStudio export files and are documented separately in `bulkRNA-Seq/README.md` and `qPCR/README.md`.
+
+## Documentation for readers
+
+For a quick map from manuscript claims to code, start here:
+
+- `docs/manuscript_to_code_map.md`
+- `docs/final_panel_outputs.md`
+- `docs/figure_provenance.md`
+- `docs/data_availability.md`
+- `docs/cluster_classification_epithelial.md`
+- `docs/reproducibility_checklist.md`
+
+## Archive
+
+Older Revision 1 scripts are kept under:
+
+```text
+archive/legacy_R1/
+```
+
+They are retained for transparency only. They are not the canonical code path for the final Revision 2 manuscript.
 
 ## Software environment
 
-The analyses were performed in R using Seurat, ggplot2, CytoTRACE2, Slingshot, DESeq2 and
-related dependencies. Exact versions are documented in:
+Package versions used for the public revision workflow are listed in:
 
-- `package_versions_revision.csv` — package versions
-- `sessionInfo_revision.txt` — full `sessionInfo()` output
+- `package_versions_revision.csv`
+- `sessionInfo_revision.txt`
 
-Because package versions may differ between systems, please record your own session
-information before reproducing the workflow.
-
----
-
-## Reproducibility note
-
-For the public repository, machine-specific local paths and private directory structures
-were removed from the scripts and replaced by a central, configuration-based setup
-(`00_revision_config.R`). No results were altered in this process — only input/output
-path handling was refactored for portability.
-
----
+Because single-cell workflows can be sensitive to package versions, users should record their own `sessionInfo()` when rerunning the pipeline.
 
 ## License
 
-Code in this repository is released under the **MIT License** (see [`LICENSE`](LICENSE)).
-
-## Citation
-
-If you use this code, please cite the manuscript / preprint:
-
-> Schulz A, Brockmann E, Zentgraf M, Baur AS, Uebe S, Ekici AB, Dedden M, Zundler S, Thiel CT.
-> *Single-cell dissection of cell hierarchies in urine-derived stem cells – application to
-> chondrogenesis and general scalability.* bioRxiv (2025).
-> doi: [10.1101/2025.09.26.678723](https://doi.org/10.1101/2025.09.26.678723)
-
-## Contact
-
-Questions about the code: please open a GitHub issue, or contact the corresponding author
-**Alexander Schulz** — <alexander.schulz@uk-erlangen.de>.
+Code in this repository is released under the MIT License. See `LICENSE`.

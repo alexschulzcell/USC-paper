@@ -32,7 +32,7 @@ p_bar <- ggplot(frac_table, aes(x = stage, y = frac, fill = stage)) +
   geom_col() +
   scale_y_continuous(labels = scales::percent_format(1)) +
   labs(
-    title = "cluster 4–like cells by USC stage",
+    title = "cluster 4-like cells by USC stage",
     x = "Stage",
     y = "Mapping to chRef cluster 4 [%]"
   ) +

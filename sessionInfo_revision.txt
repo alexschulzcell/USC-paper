@@ -1,3 +1,15 @@
+R session baseline recorded for the public Revision 2 workflow.
+
+The package versions used by the revision scripts are listed in:
+
+  package_versions_revision.csv
+
+Because this repository is code-only and the full pipeline depends on large
+local GEO-derived inputs, users should record a fresh sessionInfo() after
+installing packages and rerunning the workflow on their own machine.
+
+Original recorded base session:
+
 R version 4.5.1 (2025-06-13 ucrt)
 Platform: x86_64-w64-mingw32/x64
 Running under: Windows 10 x64 (build 19045)
@@ -7,13 +19,13 @@ Matrix products: default
 
 locale:
 [1] LC_COLLATE=German_Germany.utf8  LC_CTYPE=German_Germany.utf8    LC_MONETARY=German_Germany.utf8
-[4] LC_NUMERIC=C                    LC_TIME=German_Germany.utf8    
+[4] LC_NUMERIC=C                    LC_TIME=German_Germany.utf8
 
 time zone: Europe/Berlin
 tzcode source: internal
 
 attached base packages:
-[1] stats     graphics  grDevices utils     datasets  methods   base     
+[1] stats     graphics  grDevices utils     datasets  methods   base
 
 loaded via a namespace (and not attached):
 [1] compiler_4.5.1    tools_4.5.1       rstudioapi_0.18.0
