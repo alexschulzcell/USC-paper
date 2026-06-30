@@ -1,0 +1,33 @@
+# --- R session / workspace artifacts ---
+.Rhistory
+.RData
+.Rapp.history
+.Rproj.user/
+*.Rproj
+
+# --- pipeline outputs (regenerated locally, not version-controlled) ---
+scRNA-Seq/revision/revision_outputs/
+revision_outputs/
+
+# --- large / intermediate data objects (provided locally, see 00_revision_config.R) ---
+*.rds
+*.RDS
+*.h5
+*.h5ad
+*.loom
+*.mtx
+*.mtx.gz
+*.tsv.gz
+*.csv.gz
+
+# --- generated result tables / figures ---
+*.xlsx
+*.tif
+*.tiff
+*.pdf
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
